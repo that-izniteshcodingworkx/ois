@@ -1,0 +1,44 @@
+// sinup
+ 
+1. users
+   firstName          String*
+   lastInitial        String*
+   gender             String*
+   email              String*, unique
+   state              String*
+   city               String*
+   congregationId     ObjectId -> congregations
+   otp
+   token
+   createdAt          Date
+   updatedAt          Date
+ 
+2. congregations
+   name               String*
+   zipcode            String*
+   createdAt          Date
+   updatedAt          Date
+
+3. state
+   countryCode
+   stateCode
+
+4.cityName
+  stateId   
+ 
+ 
+APIs 
+ 
+POST /auth/register
+     firstName, lastInitial, gender, email, state, city,
+     congregationName, zipcode, termsAccepted
+POST /auth/verify-otp
+     email, otp
+POST /auth/resend-otp
+     email
+POST /congregations
+     name, zipcode
+get /stateId
+post /city
+     statedId
+ 

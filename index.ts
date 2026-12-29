@@ -4,7 +4,7 @@ import connectDB from './src/provider/mongodb.js';
 import ApiResponse from './src/utils/ApiResponse.js';
 
 const app: Express = express();
-
+app.use(express.json());
 const PORT: string = process.env.port || '3000';
 
 connectDB();
