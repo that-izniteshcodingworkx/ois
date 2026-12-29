@@ -1,34 +1,60 @@
-import {type Response,type Request} from "express";
+import {type Response,type Request, type NextFunction} from "express";
 import stateModel from "../models/stateModel.js";
-import ApiResponse from "../utils/ApiResponse.js";
+import ApiResponse from "../utils/apiResponse.js";
+import ApiError from "../utils/apiError.js";
 import type stateInterface from "../interface/stateInterface.js";
+import mongoose from "mongoose"
 
-export const getStates = async (req: Request, res: Response) => {
+export const getStates = async (req: Request, res: Response,next:NextFunction) => {
     const stateList=await stateModel.find({});
-    if(stateList.length==0){
-        res.status(200).json(new ApiResponse("StateList is empty",null));
-        return;
-    }
-    res.status(200).json(new ApiResponse("StateList is empty",stateList));
+
+    ApiResponse.success(res,"List of state are : ",stateList);
 }
 
-export const addState = async (req: Request, res: Response) => {
+export const addState = async (req: Request, res: Response,next:NextFunction) => {
     
       const {name,stateCode}:stateInterface=req.body;
+      const isName=await stateModel.findOne({name});
+      const isCode=await stateModel.findOne({stateCode});
+      if(isName || isCode){
+       return  ApiError.error(next,"State or StateCode already exists",409);
+      }
       const state=await stateModel.insertOne({name,stateCode});
-
-      res.status(200).json(new ApiResponse("State added succesfuly",state));
+      ApiResponse.success(res, 'State added succesfuly', state);
 }
 
-export const DeleteState = async (req: Request, res: Response) => {
+export const DeleteState = async (req: Request<{stateId:string}>, res: Response,next:NextFunction) => {
     const stateId=req.params.stateId;
-    const state=await stateModel.findByIdAndDelete(stateId);
-    res.status(200).json(new ApiResponse("State deleted successfully",state));
+
+    const boolval=mongoose.Types.ObjectId.isValid(stateId);
+
+    if(boolval==false){
+       return ApiError.error(next,"invalid stateId",400);
+    }
+
+    const isState=await stateModel.findById({_id:stateId});
+    if(!isState){
+       return ApiError.error(next,"state is not found",404);
+    }
+    const state=await stateModel.deleteOne({stateId});
+    ApiResponse.success(res, 'State deleted succesfuly');
 }
 
-const updateState = async (req: Request, res: Response) => {
+export const updateState = async (req: Request<{stateId:string}>, res: Response,next:NextFunction) => {
     const stateId=req.params.stateId;
+    
+    const boolval=mongoose.Types.ObjectId.isValid(stateId);
+
+    if(boolval==false){
+       return ApiError.error(next,"invalid stateId",400);
+    }
+
+    const isState=await stateModel.findById({_id:stateId});
+    if(!isState){
+       return ApiError.error(next,"state is not found",404);
+    }
+
     const {name,stateCode}:stateInterface=req.body;
     const state=await stateModel.findByIdAndUpdate({ _id: stateId }, { name, stateCode }, { new: true, runValidators: true });
-    res.status(200).json(new ApiResponse("State updated successfully", state));
+    ApiResponse.success(res, 'State updated successfully', state);
 };

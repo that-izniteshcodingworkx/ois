@@ -1,18 +1,24 @@
-
+import { type Response, type NextFunction } from 'express';
 
 class ApiError extends Error {
-  statusCode: number;
-  success: boolean;
-  isOperational: boolean;
+    constructor(
+        public statusCode: number,
+        message: string,
+        public isOperational = true
+    ) {
+        super(message);
+        this.name = 'ApiError';
+    }
 
-  constructor(statusCode: number, message: string) {
-    super(message);
+    static error(
+        next: NextFunction,
+        message: string,
+        statusCode = 500
+    ): void {
+        const error = new ApiError(statusCode, message);
 
-    this.statusCode = statusCode;
-    this.success = false;
-    this.isOperational = true;
-
-  }
+        next(error);
+    }
 }
 
 export default ApiError;

@@ -5,6 +5,6 @@ const stateSchema=new mongoose.Schema({
     stateCode:{type:String, required:true},
     countryCode:{type:String,required:false,default:"IN"},
 
-}, { timestamps: true })
+}, { versionKey: false ,timestamps: true })
 
 export default mongoose.model("stateModel",stateSchema);

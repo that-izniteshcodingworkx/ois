@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
     email:{type:String,required:true},
     congregations:{type: mongoose.Schema.Types.ObjectId, ref: "CongrModel" , required:true},
     token:{type:String ,required:false},
+    profilePhoto:{type:String,required:false}
     
-
-})
+},{versionKey: false ,timestamps:true}
+)

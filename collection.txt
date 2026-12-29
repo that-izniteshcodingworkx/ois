@@ -18,7 +18,7 @@
    zipcode            String*
    createdAt          Date
    updatedAt          Date
-
+niteshkumar_db_user
 3. state
    countryCode
    stateCode

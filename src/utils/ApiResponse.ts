@@ -1,14 +1,23 @@
+import { type Response } from 'express';
 
-class ApiResponse<T> {
-  success: boolean;
-  message: string;
-  data: T;
+interface SuccessResponse<T> {
+    message: string;
+    data?: T | null;
+}
+class ApiResponse {
+    static success<T>(
+        res: Response,
+        message: string,
+        data?: T,
+        statusCode = 200
+    ): void {
+        const response: SuccessResponse<T> = { message};
+        if (data !== undefined) {
+            response.data = data;
+        }
+        res.status(statusCode).send(response);
+    }
 
-  constructor( message: string, data: T) {
-    this.success = true;
-    this.message = message;
-    this.data = data;
-  }
 }
 
-export default ApiResponse;
+export default ApiResponse

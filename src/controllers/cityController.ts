@@ -1,26 +1,80 @@
-import {type Request,type Response} from "express";
+import {type Request,type Response,type NextFunction} from "express";
 import cityModel from "../models/cityModel.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import type cityInterface from "../interface/cityInterface.js";
+import ApiError from "../utils/ApiError.js";
+import mongoose from "mongoose";
+import stateModel from "../models/stateModel.js";
 
-const addCity = async (req: Request, res: Response) => {
+export const addCity = async (req: Request, res: Response,next:NextFunction) => {
     const {cityName,stateId}:cityInterface=req.body;
+      const isName=await cityModel.findOne({cityName});
+      if(isName){
+        return ApiError.error(next,"cityname already exists",409);
+      }  
     const city=await cityModel.insertOne({cityName,stateId});
-    res.status(200).json(new ApiResponse("City added succesfuly",city));
+    ApiResponse.success(res,"City added succesfuly",city);
 }
 
-const getCities = async (req: Request, res: Response) => {
+export const getCities = async (req: Request, res: Response,next:NextFunction) => {
     const cityList=await cityModel.find({});
-    if(cityList.length==0){
-        res.status(200).json(new ApiResponse("CityList is empty",null));
-        return;  }
-   
-    res.status(200).json(new ApiResponse("Cities retrieved successfully",cityList));
+
+    ApiResponse.success(res,"Cities retrieved successfully",cityList);
     }
 
-const addCityByStateId = async (req: Request, res: Response) => {
-    const stateId:=req.params.stateId;
-    const {cityName}:cityInterface=req.body;
-    const city=await cityModel.insertOne({cityName,stateId});
-    res.status(200).json(new ApiResponse("City added succesfuly",city));
+export const getCityByStateId=async (req: Request<{stateId:string}>, res: Response,next:NextFunction) => {
+    const stateId=req.params.stateId;
+
+    const boolval=mongoose.Types.ObjectId.isValid(stateId);
+
+    if(boolval==false){
+       return ApiError.error(next,"invalid StateId",400);
+    }
+
+    const isState=await stateModel.findById({_id:stateId});
+    if(!isState){
+       return ApiError.error(next,"state is not found",404);
+    }
+
+    const data=await cityModel.find({stateId});
+
+    ApiResponse.success(res,'City list find successful',data);
+
+}
+
+export const deleteCity=async (req:Request<{cityId:string}>,res:Response,next:NextFunction)=>{
+
+     const cityId=req.params.cityId;
+    const boolval=mongoose.Types.ObjectId.isValid(cityId);
+
+    if(boolval==false){
+      return ApiError.error(next,"invalid CityId",400);
+    }
+
+    const isCity=await cityModel.findById({_id:cityId});
+    if(!isCity){
+       return ApiError.error(next,"state is not found",404);
+    }
+
+    const data=await cityModel.deleteOne({_id:cityId});
+    ApiResponse.success(res,"city is deleted succesfull");
+}
+
+export const updateCity=async(req:Request<{cityId:string}>,res:Response,next:NextFunction)=>{
+    const cityId=req.params.cityId;
+
+     const boolval=mongoose.Types.ObjectId.isValid(cityId);
+
+    if(boolval==false){
+       return ApiError.error(next,"invalid CityId",400);
+    }
+
+    const isCity=await cityModel.findById({_id:cityId});
+    if(!isCity){
+       return ApiError.error(next,"city is not found",404);
+    }
+
+    const {cityName}=req.body;
+    const data=await cityModel.findByIdAndUpdate({_id:cityId},{cityName}, { new: true, runValidators: true });
+    ApiResponse.success(res,'Updated successful',data);
 }
