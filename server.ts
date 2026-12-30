@@ -4,6 +4,8 @@ import connectDB from "./src/provider/mongodb.js";
 import cityRoute from "./src/routers/cityRoute.js";
 import stateRoute from "./src/routers/stateRoute.js";
 import morgan from "morgan";
+import notFound from "./src/middlewares/notFoundMiddleware.js";
+import userRoute from "./src/routers/userRoute.js";
 
 const app: Express = express();
 
@@ -14,6 +16,9 @@ const PORT: number = Number(process.env.PORT) || 3000;
 
 app.use("/app", cityRoute);
 app.use("/app",stateRoute);
+app.use("/app",userRoute);
+
+app.use(notFound);
 
 app.use(globalErrorHandler);
 

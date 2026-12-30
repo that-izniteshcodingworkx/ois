@@ -1,8 +1,8 @@
 import {type Request,type Response,type NextFunction} from "express";
 import cityModel from "../models/cityModel.js";
-import ApiResponse from "../utils/ApiResponse.js";
+import ApiResponse from "../utils/apiResponse.js";
 import type cityInterface from "../interface/cityInterface.js";
-import ApiError from "../utils/ApiError.js";
+import ApiError from "../utils/apiError.js";
 import mongoose from "mongoose";
 import stateModel from "../models/stateModel.js";
 

@@ -1,5 +1,5 @@
 interface stateData{
-    name:string,
+    stateName:string,
     stateCode:string,
     countryCode?:string
 }

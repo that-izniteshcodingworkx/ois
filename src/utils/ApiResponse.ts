@@ -1,6 +1,7 @@
 import { type Response } from 'express';
 
 interface SuccessResponse<T> {
+    statusCode:number;
     message: string;
     data?: T | null;
 }
@@ -11,7 +12,7 @@ class ApiResponse {
         data?: T,
         statusCode = 200
     ): void {
-        const response: SuccessResponse<T> = { message};
+        const response: SuccessResponse<T> = {statusCode:statusCode,message:message};
         if (data !== undefined) {
             response.data = data;
         }

@@ -1,5 +1,6 @@
 import { type Request, type Response, type NextFunction } from 'express';
 import ApiError from '../utils/apiError.js';
+import Joi from 'joi';
 
 const globalErrorHandler = (
     err: Error,
@@ -8,14 +9,28 @@ const globalErrorHandler = (
     next: NextFunction
 ) => {
 
+    if (err instanceof Joi.ValidationError) {
+        return res.status(400).json({
+            statusCode: 400,
+            success: false,
+            message: 'Validation failed',
+            errors: err.details.map(({ message, path }) => ({
+                field: path.join('.'),
+                message
+            }))
+        });
+    }
+
     if (err instanceof ApiError) {
         return res.status(err.statusCode).json({
+            statusCode:err.statusCode,
             success: false,
             message: err.message
         });
     }
 
     return res.status(500).json({
+        statusCode:500,
         success: false,
         message: 'Internal Server Error'
     });

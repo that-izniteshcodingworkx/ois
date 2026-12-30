@@ -13,13 +13,14 @@ export const getStates = async (req: Request, res: Response,next:NextFunction) =
 
 export const addState = async (req: Request, res: Response,next:NextFunction) => {
     
-      const {name,stateCode}:stateInterface=req.body;
-      const isName=await stateModel.findOne({name});
+      const {stateName,stateCode}:stateInterface=req.body;
+      // console.log(req.body.length);
+      const isName=await stateModel.findOne({stateName});
       const isCode=await stateModel.findOne({stateCode});
       if(isName || isCode){
        return  ApiError.error(next,"State or StateCode already exists",409);
       }
-      const state=await stateModel.insertOne({name,stateCode});
+      const state=await stateModel.insertOne({stateName,stateCode});
       ApiResponse.success(res, 'State added succesfuly', state);
 }
 
@@ -54,7 +55,10 @@ export const updateState = async (req: Request<{stateId:string}>, res: Response,
        return ApiError.error(next,"state is not found",404);
     }
 
-    const {name,stateCode}:stateInterface=req.body;
-    const state=await stateModel.findByIdAndUpdate({ _id: stateId }, { name, stateCode }, { new: true, runValidators: true });
+    const {stateName,stateCode}:stateInterface=req.body;
+    if(stateName===isState.stateName){
+      return ApiError.error(next,"Name is same",409);
+    }
+    const state=await stateModel.findByIdAndUpdate({ _id: stateId }, { stateName, stateCode }, { new: true, runValidators: true });
     ApiResponse.success(res, 'State updated successfully', state);
 };
