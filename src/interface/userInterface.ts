@@ -20,4 +20,13 @@ interface loginBody{
     password:string;
 }
 
-export type {signUpBody ,loginBody}
+interface sendOTPBody {
+  email: string;
+}
+
+interface verifyOTPBody {
+  verifyToken: string;
+  otp: string;
+}
+
+export type {signUpBody ,loginBody, sendOTPBody, verifyOTPBody}

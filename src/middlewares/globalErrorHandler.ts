@@ -21,6 +21,20 @@ const globalErrorHandler = (
         });
     }
 
+    // if (
+    //     err instanceof SyntaxError &&
+    //     'status' in err &&
+    //     err.status === 400 &&
+    //     'type' in err &&
+    //     err.type === 'entity.parse.failed'
+    // ) {
+    //     return res.status(400).json({
+    //         statusCode: 400,
+    //         success: false,
+    //         message: 'Invalid JSON request body'
+    //     });
+    // }
+
     if (err instanceof ApiError) {
         return res.status(err.statusCode).json({
             statusCode:err.statusCode,

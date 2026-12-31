@@ -6,6 +6,7 @@ import stateRoute from "./src/routers/stateRoute.js";
 import morgan from "morgan";
 import notFound from "./src/middlewares/notFoundMiddleware.js";
 import userRoute from "./src/routers/userRoute.js";
+import userOtpRoute from "./src/routers/userOtpRoute.js";
 
 const app: Express = express();
 
@@ -17,6 +18,7 @@ const PORT: number = Number(process.env.PORT) || 3000;
 app.use("/app", cityRoute);
 app.use("/app",stateRoute);
 app.use("/app",userRoute);
+app.use("/app", userOtpRoute);
 
 app.use(notFound);
 

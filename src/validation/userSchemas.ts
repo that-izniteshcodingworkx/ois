@@ -1,4 +1,5 @@
 import Joi from 'joi';
+import { GENDER_VALUES } from '../constants/user.js';
 
 const objectId = Joi.string().hex().length(24);
 const emptyObject = () => Joi.object({}).unknown(false);
@@ -11,10 +12,10 @@ const userSchemas = {
     },
     signUp: {
         body: Joi.object({
-            firstName: Joi.string().min(1).required(),
-            lastName: Joi.string().min(1).required(),
-            gender: Joi.string().valid('male', 'female', 'transgender').required(),
-            email: Joi.string().email().required(),
+            firstName: Joi.string().trim().min(2).required(),
+            lastName: Joi.string().trim().min(2).required(),
+            gender: Joi.string().valid(...GENDER_VALUES).required(),
+            email: Joi.string().trim().email().required(),
             password: Joi.string()
                 .min(8)
                 .pattern(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&]).+$/)
@@ -26,15 +27,15 @@ const userSchemas = {
                 }),
             stateId: objectId.required(),
             cityId: objectId.required(),
-            congregation: Joi.string().min(1).required(),
-            zipCode: Joi.number().required()
+            congregation: Joi.string().trim().min(2).required(),
+            zipCode: Joi.string().trim().min(6).required()
         }).unknown(false),
         params: emptyObject(),
         query: emptyObject()
     },
     login: {
         body: Joi.object({
-            email: Joi.string().email().required(),
+            email: Joi.string().trim().email().required(),
             password: Joi.string().min(8).required()
         }).unknown(false),
         params: emptyObject(),
@@ -42,13 +43,13 @@ const userSchemas = {
     },
     updateUser: {
         body: Joi.object({
-            firstName: Joi.string().min(1),
-            lastName: Joi.string().min(1),
-            gender: Joi.string().valid('male', 'female', 'transgender'),
-            email: Joi.string().email(),
+            firstName: Joi.string().trim().min(1),
+            lastName: Joi.string().trim().min(1),
+            gender: Joi.string().valid(...GENDER_VALUES),
+            email: Joi.string().trim().email(),
             stateId: objectId,
             cityId: objectId,
-            congregation: Joi.string().min(1),
+            congregation: Joi.string().trim().min(1),
             zipCode: Joi.number(),
             profilePhoto: Joi.string()
                 .allow('')

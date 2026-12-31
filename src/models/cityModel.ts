@@ -5,4 +5,4 @@ const citySchema=new mongoose.Schema({
     stateId:{type:mongoose.Schema.Types.ObjectId, ref:"stateModel", required:true},
 }, { versionKey: false ,timestamps: true })
 
-export default mongoose.model("cityModel",citySchema);
+export default mongoose.model("cityModel",citySchema,"cities");

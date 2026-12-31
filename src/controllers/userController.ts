@@ -8,14 +8,24 @@ import cityModel from "../models/cityModel.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import {type signUpBody,type loginBody} from "../interface/userInterface.js";
+import { OTP_COOLDOWN_MS } from "../constants/user.js";
+import { issueOtpForUser } from "../utils/otp.js";
 
 export const singUp=async(req:Request<{},{},signUpBody>,res:Response,next:NextFunction)=>{
     const {firstName,lastName,gender,email,password,stateId,cityId,congregation,zipCode}=req.body;
 
-    const isEmail=await userModel.findOne({email});
-    if(isEmail){
-            return ApiError.error(next,"Email is already exist.",409);
+    const existingUser=await userModel.findOne({email});
+
+    if (existingUser && !existingUser.verifyToken) {
+      return ApiError.error(next,"Email already registered",409);
     }
+
+    // if (
+    //   existingUser?.otpLastSentAt &&
+    //   Date.now() - existingUser.otpLastSentAt.getTime() < OTP_COOLDOWN_MS
+    // ) {
+    //   return ApiError.error(next,"Please wait 60 seconds before resending OTP",429);
+    // }
   
     const validState=await stateModel.findById(stateId);
   
@@ -29,9 +39,29 @@ export const singUp=async(req:Request<{},{},signUpBody>,res:Response,next:NextFu
     const salt=await bcrypt.genSalt(saltRound);
     const hashPassword=await bcrypt.hash(password,salt);
 
-    const data=await userModel.insertOne({firstName,lastName,gender,email,password:hashPassword,stateId,cityId,congregation,zipCode});
-    const { password: _password, ...userData } = data.toObject();
-    ApiResponse.success(res,"User successful register",userData);
+    const user = existingUser ?? new userModel();
+    Object.assign(user, {
+      firstName,
+      lastName,
+      gender,
+      email,
+      password: hashPassword,
+      stateId,
+      cityId,
+      congregation,
+      zipCode
+    });
+
+    const verifyToken = await issueOtpForUser(user);
+    const {
+      password: _password,
+      otp: _otp,
+      otpExpiry: _otpExpiry,
+      otpLastSentAt: _otpLastSentAt,
+      ...userResponse
+    } = user.toObject();
+
+    ApiResponse.success(res,"User registered; enter OTP to verify",{...userResponse, verifyToken});
 }
 
 export const Login=async(req:Request<{},{},loginBody>,res:Response,next:NextFunction)=>{
@@ -59,16 +89,22 @@ export const Login=async(req:Request<{},{},loginBody>,res:Response,next:NextFunc
     {$set:{token:genToken}},
     {returnDocument:"after",runValidators:true}
     )
-    .select("-password")
-    .populate("stateId", "stateName")
-    .populate("cityId", "cityName");
+    .populate("stateId","stateName")
+    .populate("cityId","cityName")
+    .select("-password -otp -otpExpiry -otpLastSentAt -verifyToken")
 
+    const state=updatedData?.stateId;
+    const city=updatedData?.cityId;
 
-    ApiResponse.success(res,"User Login Successfuly",updatedData);
+    const responseData=updatedData?.toObject();
+    if (responseData) {
+      const {stateId,cityId,...userResponseData}=responseData;
+      ApiResponse.success(res,"User Login Successfuly",{...userResponseData,state,city});
+    }
 }
 
 export const getUser=async(req:Request,res:Response,next:NextFunction)=>{
-    const list=await userModel.find({});
+    const list=await userModel.find({}).select("-password -otp -otpExpiry -otpLastSentAt -verifyToken");
     ApiResponse.success(res,"List are : ",list);
 }
 
@@ -99,7 +135,7 @@ export const updateUser=async(req:Request<{userId:string}>,res:Response,next:Nex
         }
    }
 
-   if(Object.hasOwn(req.body,"cityId")){
+   if(req.body.cityId){
         const {cityId}=req.body;
         const isValidCity=await cityModel.findById({_id:cityId});
         if(!isValidCity){
@@ -113,9 +149,20 @@ export const updateUser=async(req:Request<{userId:string}>,res:Response,next:Nex
         $set:req.body
     }
     ,
-    {new:true,runValidators:true,select: "-password",}
+    {new:true,runValidators:true}
    )
-   ApiResponse.success(res,"User updated successfuly",updatedData);
+    .populate("stateId","stateName")
+    .populate("cityId","cityName")
+    .select("-password -otp -otpExpiry -otpLastSentAt -verifyToken")
+
+    const state=updatedData?.stateId;
+    const city=updatedData?.cityId;
+
+    const responseData=updatedData?.toObject();
+    if (responseData) {
+      const {stateId,cityId,...userResponseData}=responseData;
+      ApiResponse.success(res,"User data updated successfuly",{...userResponseData,state,city});
+    }
 }
 
 export const deleteUser=async(req:Request<{userId:string}>,res:Response,next:NextFunction)=>{
