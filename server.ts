@@ -7,6 +7,8 @@ import morgan from "morgan";
 import notFound from "./src/middlewares/notFoundMiddleware.js";
 import userRoute from "./src/routers/userRoute.js";
 import userOtpRoute from "./src/routers/userOtpRoute.js";
+import adminRoute from "./src/routers/admin/adminRoute.js";
+import congregationRouter from "./src/routers/congregationRoute.js";
 
 const app: Express = express();
 
@@ -19,6 +21,8 @@ app.use("/app", cityRoute);
 app.use("/app",stateRoute);
 app.use("/app",userRoute);
 app.use("/app", userOtpRoute);
+app.use("/app/admin",adminRoute);
+app.use("/app",congregationRouter);
 
 app.use(notFound);
 

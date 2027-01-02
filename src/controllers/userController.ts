@@ -7,32 +7,30 @@ import stateModel from "../models/stateModel.js";
 import cityModel from "../models/cityModel.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
-import {type signUpBody,type loginBody} from "../interface/userInterface.js";
+import {type signUpBody,type loginBody,type updateUserBody} from "../interface/userInterface.js";
 import { OTP_COOLDOWN_MS } from "../constants/user.js";
 import { issueOtpForUser } from "../utils/otp.js";
+import congregationModel from "../models/congregationModel.js"
 
 export const singUp=async(req:Request<{},{},signUpBody>,res:Response,next:NextFunction)=>{
     const {firstName,lastName,gender,email,password,stateId,cityId,congregation,zipCode}=req.body;
 
     const existingUser=await userModel.findOne({email});
 
-    if (existingUser && !existingUser.verifyToken) {
+    if (existingUser && existingUser.isOtpVerified) {
       return ApiError.error(next,"Email already registered",409);
     }
-
-    // if (
-    //   existingUser?.otpLastSentAt &&
-    //   Date.now() - existingUser.otpLastSentAt.getTime() < OTP_COOLDOWN_MS
-    // ) {
-    //   return ApiError.error(next,"Please wait 60 seconds before resending OTP",429);
-    // }
   
     const validState=await stateModel.findById(stateId);
   
     const validCity=await cityModel.findById(cityId);
+    const validCongregation=await congregationModel.findById(congregation);
  
     if(!validState || !validCity ){
       return ApiError.error(next,"State or city id is invalid",404);
+    }
+    if(!validCongregation){
+      return ApiError.error(next,"Congregation is invalid",404);
     }
 
     const saltRound=Number(process.env.SALT_ROUND);
@@ -69,7 +67,7 @@ export const Login=async(req:Request<{},{},loginBody>,res:Response,next:NextFunc
 
     const userData=await userModel.findOne({email});
     if(!userData){
-       return ApiError.error(next,"User not found",404);
+       return ApiError.error(next,"User not found",403);
     }
 
     const hassPass:string=userData.password;
@@ -91,6 +89,7 @@ export const Login=async(req:Request<{},{},loginBody>,res:Response,next:NextFunc
     )
     .populate("stateId","stateName")
     .populate("cityId","cityName")
+    .populate("congregation","name")
     .select("-password -otp -otpExpiry -otpLastSentAt -verifyToken")
 
     const state=updatedData?.stateId;
@@ -108,7 +107,7 @@ export const getUser=async(req:Request,res:Response,next:NextFunction)=>{
     ApiResponse.success(res,"List are : ",list);
 }
 
-export const updateUser=async(req:Request<{userId:string}>,res:Response,next:NextFunction)=>{
+export const updateUser=async(req:Request<{userId:string}, {}, updateUserBody>,res:Response,next:NextFunction)=>{
    const userId=req.params.userId;
    
    const isUser=await userModel.findById({_id:userId});
@@ -118,8 +117,8 @@ export const updateUser=async(req:Request<{userId:string}>,res:Response,next:Nex
    }
    
    let count:number=0;
-   for(const key in req.body){
-           if(isUser.get(key) === req.body[key] ){
+   for(const [key, value] of Object.entries(req.body)){
+           if(isUser.get(key) === value ){
                count++;
            }
    }

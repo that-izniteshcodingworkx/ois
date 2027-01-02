@@ -8,7 +8,7 @@ interface signUpBody{
   stateId: string;   
   cityId: string;
   congregation: string;
-  zipCode: number;
+  zipCode: string;
   token?: string;       
   profilePhoto?: string; 
   createdAt?: Date;
@@ -29,4 +29,22 @@ interface verifyOTPBody {
   otp: string;
 }
 
-export type {signUpBody ,loginBody, sendOTPBody, verifyOTPBody}
+interface updateUserBody {
+  firstName?: string;
+  lastName?: string;
+  gender?: signUpBody["gender"];
+  email?: string;
+  stateId?: string;
+  cityId?: string;
+  congregation?: string;
+  zipCode: string;
+  profilePhoto?: string;
+}
+
+export type {
+  signUpBody,
+  loginBody,
+  sendOTPBody,
+  verifyOTPBody,
+  updateUserBody
+};

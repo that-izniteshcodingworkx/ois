@@ -3,4 +3,10 @@ interface stateData{
     stateCode:string,
     countryCode?:string
 }
-export type { stateData as default };
+
+interface updateStateBody {
+    stateName?:string,
+    stateCode?:string
+}
+
+export type { stateData as default, stateData, updateStateBody };

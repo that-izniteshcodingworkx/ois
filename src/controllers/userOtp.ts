@@ -20,7 +20,7 @@ export const sendOTP = async (
   }
 
 
-  if (!user.verifyToken) {
+  if (user.isOtpVerified) {
     return ApiError.error(next, "Account is already verified", 400);
   }
 
@@ -47,11 +47,11 @@ export const verifyOTP = async (
     return ApiError.error(next, "Invalid or expired verification token", 401);
   }
 
-  if (!user.otp || !user.otpExpiry) {
+  if (!user.otp ) {
     return ApiError.error(next, "Please request OTP first", 400);
   }
-
-  if (user.otpExpiry.getTime() <= Date.now()) {
+  
+  if (user.otpExpiry && user.otpExpiry.getTime() <= Date.now()) {
     // user.otp = "";
     // user.otpExpiry = null;
     // await user.save();
@@ -67,7 +67,7 @@ export const verifyOTP = async (
   user.otpExpiry = null;
   user.otpLastSentAt = null;
   user.verifyToken = "";
-  user.userVerify=true;
+  user.isOtpVerified=true;
   await user.save();
 
   ApiResponse.success(res, "Email verified successfully");

@@ -2,4 +2,9 @@ interface cityData{
     cityName:string,
     stateId:string
 }
-export type {cityData as default};
+
+interface updateCityBody {
+    cityName:string;
+}
+
+export type { cityData, updateCityBody };

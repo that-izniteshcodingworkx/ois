@@ -15,6 +15,7 @@ export const issueOtpForUser = async (user: OtpUser): Promise<string> => {
     const verifyToken = randomBytes(8).toString("hex");
 
     // use fns to send the email 
+    // original otp send and hashed it and store to the database
 
     user.otp = await bcrypt.hash("0000", 10);
     user.otpExpiry = new Date(now + OTP_EXPIRY_MS);

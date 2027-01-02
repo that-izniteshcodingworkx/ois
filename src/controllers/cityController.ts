@@ -1,13 +1,13 @@
 import {type Request,type Response,type NextFunction} from "express";
 import cityModel from "../models/cityModel.js";
 import ApiResponse from "../utils/apiResponse.js";
-import type cityInterface from "../interface/cityInterface.js";
+import type { cityData, updateCityBody } from "../interface/cityInterface.js";
 import ApiError from "../utils/apiError.js";
 import mongoose from "mongoose";
 import stateModel from "../models/stateModel.js";
 
-export const addCity = async (req: Request, res: Response,next:NextFunction) => {
-    const {cityName,stateId}:cityInterface=req.body;
+export const addCity = async (req: Request<{}, unknown, cityData>, res: Response,next:NextFunction) => {
+    const {cityName,stateId}=req.body;
       const isName=await cityModel.findOne({cityName});
       if(isName){
         return ApiError.error(next,"cityname already exists",409);
@@ -60,7 +60,7 @@ export const deleteCity=async (req:Request<{cityId:string}>,res:Response,next:Ne
     ApiResponse.success(res,"city is deleted succesfull");
 }
 
-export const updateCity=async(req:Request<{cityId:string}>,res:Response,next:NextFunction)=>{
+export const updateCity=async(req:Request<{cityId:string}, unknown, updateCityBody>,res:Response,next:NextFunction)=>{
     const cityId=req.params.cityId;
 
      const boolval=mongoose.Types.ObjectId.isValid(cityId);

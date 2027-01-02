@@ -9,8 +9,8 @@ const userSchema = new mongoose.Schema({
     password:{type:String,required:true},
     stateId:{type: mongoose.Schema.Types.ObjectId, ref: "stateModel" , required:true},
     cityId:{type: mongoose.Schema.Types.ObjectId, ref: "cityModel" , required:true},
-    // congregation:{type: mongoose.Schema.Types.ObjectId, ref: "congrModel" , required:true},
-    congregation:{type: String, required:true},
+    congregation:{type: mongoose.Schema.Types.ObjectId, ref: "congregationModel" , required:true},
+    // congregation:{type: String, required:true},
     zipCode:{type:String,required:true},
     token:{type:String ,default:""},
     profilePhoto:{type:String,default:""},
@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema({
     otpExpiry:{type:Date,default:null},
     otpLastSentAt:{type:Date,default:null},
     verifyToken:{type:String,default:""},
-    userVerify:{type:Boolean,default:false}
+    isOtpVerified:{type:Boolean,default:false}
     
 },{versionKey: false ,timestamps:true}
 )

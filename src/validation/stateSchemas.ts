@@ -5,17 +5,13 @@ const emptyObject = () => Joi.object({}).unknown(false);
 
 const stateSchemas = {
     getStates: {
-        body: emptyObject(),
-        params: emptyObject(),
-        query: emptyObject()
+        body: emptyObject()
     },
     addState: {
         body: Joi.object({
             stateName: Joi.string().min(1).required(),
             stateCode: Joi.number().min(1).required()
-        }).unknown(false),
-        params: emptyObject(),
-        query: emptyObject()
+        }).unknown(false)
     },
     updateState: {
         body: Joi.object({
@@ -24,15 +20,13 @@ const stateSchemas = {
         }).min(1).unknown(false),
         params: Joi.object({
             stateId: objectId.required()
-        }).unknown(false),
-        query: emptyObject()
+        }).unknown(false)
     },
     deleteState: {
         body: emptyObject(),
         params: Joi.object({
             stateId: objectId.required()
-        }).unknown(false),
-        query: emptyObject()
+        }).unknown(false)
     }
 };
 

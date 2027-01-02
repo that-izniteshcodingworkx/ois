@@ -6,23 +6,19 @@ const emptyObject = () => Joi.object({}).unknown(false);
 const citySchemas = {
     getCities: {
         body: emptyObject(),
-        params: emptyObject(),
-        query: emptyObject()
     },
     addCity: {
         body: Joi.object({
             cityName: Joi.string().min(1).required(),
             stateId: objectId.required()
-        }).unknown(false),
-        params: emptyObject(),
-        query: emptyObject()
+        }).unknown(false)
     },
     getCityByStateId: {
         body: emptyObject(),
         params: Joi.object({
             stateId: objectId.required()
-        }).unknown(false),
-        query: emptyObject()
+        }).unknown(false)
+    
     },
     updateCity: {
         body: Joi.object({
@@ -30,15 +26,13 @@ const citySchemas = {
         }).unknown(false),
         params: Joi.object({
             cityId: objectId.required()
-        }).unknown(false),
-        query: emptyObject()
+        }).unknown(false)
     },
     deleteCity: {
         body: emptyObject(),
         params: Joi.object({
             cityId: objectId.required()
-        }).unknown(false),
-        query: emptyObject()
+        }).unknown(false)
     }
 };
 

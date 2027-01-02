@@ -2,7 +2,7 @@ import {type Response,type Request, type NextFunction} from "express";
 import stateModel from "../models/stateModel.js";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";
-import type stateInterface from "../interface/stateInterface.js";
+import type { stateData, updateStateBody } from "../interface/stateInterface.js";
 import mongoose from "mongoose"
 
 export const getStates = async (req: Request, res: Response,next:NextFunction) => {
@@ -11,9 +11,9 @@ export const getStates = async (req: Request, res: Response,next:NextFunction) =
     ApiResponse.success(res,"List of state are : ",stateList);
 }
 
-export const addState = async (req: Request, res: Response,next:NextFunction) => {
+export const addState = async (req: Request<{}, unknown, stateData>, res: Response,next:NextFunction) => {
     
-      const {stateName,stateCode}:stateInterface=req.body;
+      const {stateName,stateCode}=req.body;
       // console.log(req.body.length);
       const isName=await stateModel.findOne({stateName});
       const isCode=await stateModel.findOne({stateCode});
@@ -41,7 +41,7 @@ export const DeleteState = async (req: Request<{stateId:string}>, res: Response,
     ApiResponse.success(res, 'State deleted succesfuly');
 }
 
-export const updateState = async (req: Request<{stateId:string}>, res: Response,next:NextFunction) => {
+export const updateState = async (req: Request<{stateId:string}, unknown, updateStateBody>, res: Response,next:NextFunction) => {
     const stateId=req.params.stateId;
     
     const boolval=mongoose.Types.ObjectId.isValid(stateId);
@@ -55,7 +55,7 @@ export const updateState = async (req: Request<{stateId:string}>, res: Response,
        return ApiError.error(next,"state is not found",404);
     }
 
-    const {stateName,stateCode}:stateInterface=req.body;
+    const {stateName,stateCode}=req.body;
     if(stateName===isState.stateName){
       return ApiError.error(next,"Name is same",409);
     }

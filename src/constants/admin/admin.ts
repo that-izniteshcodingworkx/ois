@@ -1,0 +1,4 @@
+export const RESET_TOKEN_EXPIRY_MS=15*60*1000
+// export const RESET_TOKEN_EXPIRY_MS=10*1000
+export const RATE_LIMIT=5
+export const RATE_WINDOW_MS=24*60*60*1000

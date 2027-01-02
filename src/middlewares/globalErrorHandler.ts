@@ -13,7 +13,8 @@ const globalErrorHandler = (
         return res.status(400).json({
             statusCode: 400,
             success: false,
-            message: 'Validation failed',
+            errorType: 'Schema validation failed',
+            message:err.details[0]?.message,
             errors: err.details.map(({ message, path }) => ({
                 field: path.join('.'),
                 message

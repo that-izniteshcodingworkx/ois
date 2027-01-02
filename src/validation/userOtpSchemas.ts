@@ -6,9 +6,7 @@ const userOtpSchemas = {
     sendOTP: {
         body: Joi.object({
             email: Joi.string().trim().email().required()
-        }).unknown(false),
-        params: emptyObject(),
-        query: emptyObject()
+        }).unknown(false)
     },
     verifyOTP: {
         body: Joi.object({
@@ -17,9 +15,7 @@ const userOtpSchemas = {
                 "string.pattern.base": "OTP must be a 4-digit number",
                 "any.required": "OTP is required"
             })
-        }).unknown(false),
-        params: emptyObject(),
-        query: emptyObject()
+        }).unknown(false)
     }
 };
 
